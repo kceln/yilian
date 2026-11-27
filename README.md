@@ -205,7 +205,9 @@ cd backend
 
 ### 导入教材配套素材（《中国文化概况》）
 
-教材内容单独维护在 `app/content/textbook.py`，用独立脚本导入，不会与原创素材混在一起：
+教材正文与逐句标注已按「方案 B」迁移到本地私有数据目录 `backend/data/textbook/`（该目录
+已加入 `.gitignore`，不进版本库），由 `app/content/textbook.py` 加载器动态读取。用独立脚本导入，
+不会与原创素材混在一起：
 
 ```bash
 cd backend
@@ -214,7 +216,7 @@ cd backend
 ```
 
 教材素材的 `source_type` 为 `textbook`，页面上显示为「教材配套素材」并附版权声明，
-**不会被标记成历年真题**。教材是扫描件、正文按页转录，所以按章节分批扩充。
+**不会被标记成历年真题**。教材已获公开授权；教材是扫描件、正文按页转录，所以按章节分批扩充。
 
 已覆盖：Overview 2 篇、第 7 章传统节日 4 篇、第 8 章饮食文化 10 篇（共 16 篇 / 166 组中英对照 / 365 处标注）。
 扫描页转结构化对照的工具有 `scripts/extract_textbook.py`，用法见 `docs/learning-center.md`。
