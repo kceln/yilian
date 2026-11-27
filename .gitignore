@@ -1,0 +1,80 @@
+# ==================== 通用 ====================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+
+# ==================== 前端 ====================
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/coverage/
+frontend/*.local
+
+# ==================== 后端 ====================
+backend/.venv/
+backend/venv/
+backend/env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 数据库文件（SQLite 本地数据不入库）
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+*.db-journal
+
+# ==================== 环境变量 / 密钥 ====================
+.env
+.env.*
+!.env.example
+
+# ==================== 私人练习材料 / 授权资料 / 原始文件 ====================
+# 用户提供的第三方整理真题，未经官方核验、未获公开授权。
+# 只在本机使用，不进版本库，避免把受版权保护的内容随代码传播出去。
+backend/data/private/
+
+# 密钥、证书、授权证明类文件，一律不入库
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.p8
+*.jks
+
+# 可能包含敏感信息的历史日志与本地笔记（数据库密码、API Key 等）
+*.secret
+*.credentials
+*.credential
+backend/data/private/*.json
+
+# ==================== 编辑器 ====================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ==================== 测试 / 缓存 ====================
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ==================== 其他 ====================
+node_modules/
+pgdata/
