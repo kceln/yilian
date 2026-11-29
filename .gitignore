@@ -37,6 +37,9 @@ backend/*.sqlite
 backend/*.sqlite3
 *.db-journal
 
+# 数据库备份目录（backup-db.py / restore-db.py 产物）
+backend/backups/
+
 # ==================== 环境变量 / 密钥 ====================
 .env
 .env.*

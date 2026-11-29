@@ -1,30 +1,97 @@
+# ============================================================
+# 译练 CET - 生产部署编排（免费云服务器方案）
+# 服务：
+#   - app:  FastAPI 后端（同源托管 Vue 前端 dist），SQLite 持久化到 /data 卷
+#   - caddy: 反向代理，自动 HTTPS + 入口 Basic Auth，仅暴露 80/443
+# 数据：
+#   - SQLite 数据库持久化到命名卷 appdata，不落在容器临时文件系统
+# 使用：
+#   1) 复制 .env.example 为 .env，填入 SITE_DOMAIN / BASIC_AUTH_HASH 等
+#   2) docker compose up -d --build
+# 注意：本文件不包含任何密钥；域名、密码哈希、邮箱均由 .env 注入。
+# ============================================================
+
 services:
-  db:
-    image: postgres:17-alpine
-    container_name: yilian-cet-db
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: yilian-cet-app
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      # 必须在本文件同级的 .env 中提供，不设默认值，避免弱密码
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请先在 .env 中设置 POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB:-yilian_cet}
+      # 生产环境：关闭 /docs /redoc /openapi.json
+      ENVIRONMENT: production
+      DEBUG: "false"
+      # SQLite 持久化到 /data 卷（务必使用绝对路径）
+      DATABASE_URL: sqlite:////data/yilian_cet.db
+      # 后端监听端口（容器内），由 Caddy 反代，不对外暴露
+      PORT: "8000"
+      # 管理后台初始凭据（仅存 PBKDF2 哈希，勿用弱密码；留空则管理后台不可登录）
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?请在 .env 中设置 ADMIN_PASSWORD}
+      # 同源托管，前端用相对路径 /api/v1，无需 CORS；此值保留供调试
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
       TZ: Asia/Shanghai
-      PGTZ: Asia/Shanghai
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # SQLite 数据库持久化卷
+      - appdata:/data
+    # 不对外映射端口：仅 Caddy 暴露 80/443，后端不可被公网直连
+    # （如需本地调试，可临时加 "127.0.0.1:8000:8000"，调试后删除）
+    expose:
+      - "8000"
     healthcheck:
       test:
         [
-          "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-yilian_cet}",
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)",
         ]
-      interval: 10s
+      interval: 30s
       timeout: 5s
-      retries: 5
+      retries: 3
       start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: yilian-cet-caddy
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      # DuckDNS 子域名（用户自行申请），如 yilian-study.duckdns.org
+      SITE_DOMAIN: ${SITE_DOMAIN:?请在 .env 中设置 SITE_DOMAIN}
+      # Let's Encrypt 注册邮箱（证书到期通知用）
+      ACME_EMAIL: ${ACME_EMAIL:?请在 .env 中设置 ACME_EMAIL}
+      # 入口 Basic Auth 的 bcrypt 哈希（见 DEPLOYMENT.md 生成方法，勿用明文）
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:?请在 .env 中设置 BASIC_AUTH_HASH}
+    ports:
+      # 仅暴露 Web 端口
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Caddy 数据（证书、自动 HTTPS 状态）持久化
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
-  pgdata:
+  # 应用数据（SQLite 数据库）持久化
+  appdata:
+    driver: local
+  # Caddy 证书与配置持久化
+  caddy_data:
+    driver: local
+  caddy_config:
     driver: local

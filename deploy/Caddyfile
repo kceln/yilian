@@ -1,0 +1,42 @@
+# ============================================================
+# 译练 CET - Caddy 反向代理配置（生产）
+# 功能：
+#   1) 自动申请并续期 HTTPS 证书（Let's Encrypt）
+#   2) HTTP 自动跳转 HTTPS
+#   3) 站点入口 Basic Auth（单用户私人访问保护）
+#   4) 反代到后端应用容器，不暴露后端端口到公网
+# 说明：
+#   - 域名 {SITE_DOMAIN} 由环境变量注入（DuckDNS 子域名，用户自行申请）
+#   - Basic Auth 密码哈希 {BASIC_AUTH_HASH} 由环境变量注入（bcrypt 哈希，非明文）
+#   - 后端容器名为 app，端口 8000
+# ============================================================
+
+{
+    # 注册邮箱（Let's Encrypt 通知用），由环境变量注入
+    email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN} {
+    # 入口级私人访问保护：所有请求（含静态资源与 API）都需通过 Basic Auth
+    # 注意：这是「站点入口访问控制」，不是应用账号体系，二者是不同层级
+    basic_auth {
+        {$BASIC_AUTH_HASH}
+    }
+
+    # 请求头透传：把客户端真实 IP 等传递给后端
+    encode gzip
+
+    # 反代到后端应用容器（不对外暴露 8000 端口）
+    reverse_proxy app:8000 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    # 日志（可选，默认输出到 stdout，由 Docker 日志驱动收集并轮转）
+    log {
+        output stdout
+        format console
+    }
+}

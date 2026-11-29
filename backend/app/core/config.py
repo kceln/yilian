@@ -33,7 +33,9 @@ class Settings(BaseSettings):
     DEBUG: bool = True
 
     # ---------- 服务 ----------
-    HOST: str = "127.0.0.1"
+    # 默认监听 0.0.0.0，允许同一局域网内其他设备（如 iPad）访问。
+    # 若只想本机访问，可在 .env 中改回 127.0.0.1。
+    HOST: str = "0.0.0.0"
     PORT: int = 8000
 
     # ---------- 数据库 ----------
@@ -41,7 +43,13 @@ class Settings(BaseSettings):
     DATABASE_URL: str = ""
 
     # ---------- CORS ----------
+    # 开发环境默认来源；局域网部署时按需追加 http://<局域网IP>:<端口>
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # ---------- 前端静态资源 ----------
+    # 生产环境托管前端 dist 目录的绝对路径。默认指向 backend 同级的 frontend/dist。
+    # 若目录不存在则跳过静态挂载（仍可纯 API 运行）。
+    STATIC_DIR: str = str(BASE_DIR.parent / "frontend" / "dist")
 
     # ---------- 日志 ----------
     LOG_LEVEL: str = "INFO"

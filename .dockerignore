@@ -1,0 +1,65 @@
+# ============================================================
+# Docker 构建上下文忽略清单
+# 目标：构建镜像时不携带任何私有材料、数据库、密钥、git 历史，
+# 确保镜像和部署包不泄露受版权保护内容或个人数据。
+# ============================================================
+
+# ---------- Git ----------
+.git
+.gitignore
+.github
+
+# ---------- 环境变量 / 密钥 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.p8
+*.jks
+
+# ---------- 数据库 / 备份（绝不进镜像）----------
+**/*.db
+**/*.db.bak*
+**/*.sqlite
+**/*.sqlite3
+**/*.dump
+*.db-journal
+
+# ---------- 私有材料（教材正文 / 个人真题）----------
+backend/data/private/
+backend/data/textbook/
+
+# ---------- 前端 ----------
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/coverage/
+
+# ---------- 后端 ----------
+backend/.venv/
+backend/venv/
+backend/env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---------- 其他 ----------
+node_modules/
+pgdata/
+.workbuddy/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

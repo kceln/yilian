@@ -15,7 +15,6 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    channel: 'msedge',
     headless: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -25,22 +24,38 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } },
+      use: { browserName: 'chromium', channel: 'msedge', viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'tablet',
-      use: { browserName: 'chromium', viewport: { width: 768, height: 1024 } },
+      use: { browserName: 'chromium', channel: 'msedge', viewport: { width: 768, height: 1024 } },
     },
     {
       name: 'mobile',
       use: {
         browserName: 'chromium',
+        channel: 'msedge',
         viewport: { width: 390, height: 844 },
         // 移动端 UA，模拟手机浏览器行为（响应式/断点判断）
         userAgent:
           'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
         isMobile: true,
         hasTouch: true,
+      },
+    },
+    // iPad Safari 适配：用 WebKit 内核（Safari 同源）+ iPad 视口模拟。
+    // 注意：这是「模拟」，不是真实 iPad 实测；真实 iPad 需按交付说明手动验证。
+    {
+      name: 'ipad-safari',
+      use: {
+        browserName: 'webkit',
+        // iPad 竖屏逻辑分辨率（CSS 像素）
+        viewport: { width: 768, height: 1024 },
+        userAgent:
+          'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 2,
       },
     },
   ],

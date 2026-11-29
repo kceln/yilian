@@ -117,6 +117,15 @@ npm run dev
 
 也可以直接双击 `scripts/` 下的启动脚本。
 
+### 3. 生产 / 云部署
+
+如需部署到免费云服务器（Oracle Always Free + DuckDNS + Caddy + HTTPS），
+让 iPad 通过 Safari 随时访问，请阅读完整指南：
+
+- **`deploy/DEPLOYMENT.md`** — 云部署架构、HTTPS、入口认证、备份迁移、iPad 测试、费用风险。
+
+核心文件：`backend/Dockerfile`、`docker-compose.yml`、`deploy/Caddyfile`、`deploy/backup.sh`。
+
 ---
 
 ## 接口约定
@@ -200,17 +209,20 @@ cd backend
 
 ### 数据库备份与恢复
 
-开发环境使用 SQLite 单文件（`backend/yilian_cet.db`），备份 = 复制该文件。**备份前先停服务**，
-避免复制到写到一半的数据：
+开发环境使用 SQLite 单文件（`backend/yilian_cet.db`）。项目提供了带**完整性校验**的备份/恢复脚本，
+跨平台通用（Windows / Linux），备份**不覆盖原库、不覆盖已有备份**，恢复前**自动备份当前库**：
 
 ```bash
-cd backend
-# 备份（按日期命名）
-cp yilian_cet.db "yilian_cet.db.bak.$(date +%Y%m%d)"
+# 备份（含 PRAGMA integrity_check 校验，按时间戳命名到 backend/backups/）
+python scripts/backup-db.py --db backend/yilian_cet.db --out backend/backups
 
-# 恢复
-cp "yilian_cet.db.bak.20260101" yilian_cet.db
+# 恢复（恢复前自动备份当前库为 yilian_cet.db.pre-restore-<时间戳>）
+python scripts/restore-db.py --from backend/backups/yilian_cet.db.bak-20261201-120000 --to backend/yilian_cet.db
 ```
+
+Windows 用户也可直接双击 `scripts/backup-local.bat` 一键备份。
+
+> `.db`、`.db.bak*`、`backend/backups/`、`.dump` 均已在 `.gitignore` 中忽略，不会误提交到仓库。
 
 切换到 PostgreSQL 后，用官方工具备份/恢复：
 
@@ -221,8 +233,6 @@ pg_dump -U postgres -Fc yilian_cet > yilian_cet_$(date +%Y%m%d).dump
 # 恢复（先确保目标库已存在且为空）
 pg_restore -U postgres -d yilian_cet --clean --if-exists yilian_cet_20260101.dump
 ```
-
-> `.db`、`.db.bak*`、`.dump` 均已在 `.gitignore` 中忽略，不会误提交到仓库。
 
 ### 导入学习中心初始内容
 
