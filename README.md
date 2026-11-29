@@ -191,6 +191,39 @@ alembic revision --autogenerate -m "描述本次变更"
 alembic upgrade head
 ```
 
+每次改动模型后，用 `alembic check` 验证「模型与迁移脚本无差异」，避免漏写迁移：
+
+```bash
+cd backend
+.venv/Scripts/python.exe -m alembic check
+```
+
+### 数据库备份与恢复
+
+开发环境使用 SQLite 单文件（`backend/yilian_cet.db`），备份 = 复制该文件。**备份前先停服务**，
+避免复制到写到一半的数据：
+
+```bash
+cd backend
+# 备份（按日期命名）
+cp yilian_cet.db "yilian_cet.db.bak.$(date +%Y%m%d)"
+
+# 恢复
+cp "yilian_cet.db.bak.20260101" yilian_cet.db
+```
+
+切换到 PostgreSQL 后，用官方工具备份/恢复：
+
+```bash
+# 备份
+pg_dump -U postgres -Fc yilian_cet > yilian_cet_$(date +%Y%m%d).dump
+
+# 恢复（先确保目标库已存在且为空）
+pg_restore -U postgres -d yilian_cet --clean --if-exists yilian_cet_20260101.dump
+```
+
+> `.db`、`.db.bak*`、`.dump` 均已在 `.gitignore` 中忽略，不会误提交到仓库。
+
 ### 导入学习中心初始内容
 
 示例文章**不会**在服务启动时自动写入，需要显式执行 seed 脚本：
@@ -253,6 +286,11 @@ cd backend
 | `DATABASE_URL` | 数据库连接串，留空用 SQLite | 空 |
 | `CORS_ORIGINS` | 允许的前端来源，逗号分隔 | `http://localhost:5173,...` |
 | `LOG_LEVEL` | 日志级别 | `INFO` |
+| `ENVIRONMENT` | 运行环境（development/production） | `development` |
+| `DEBUG` | 调试开关 | `true` |
+| `HOST` / `PORT` | 服务监听地址与端口 | `127.0.0.1` / `8000` |
+| `ADMIN_USERNAME` | 管理后台初始账号 | `admin` |
+| `ADMIN_PASSWORD` | 管理后台初始密码（留空则不创建、不可登录） | 空 |
 
 **安全底线**：真实密码、API Key 一律只存在于 `backend/.env`，不进入代码、不进入前端打包产物、不提交到仓库。
 
@@ -278,6 +316,30 @@ cd backend
 | `uvicorn app.main:app --reload` | 启动开发服务器 |
 | `pytest` | 运行测试 |
 | `alembic upgrade head` | 执行迁移 |
+
+---
+
+## 日志与异常处理
+
+- 后端日志统一通过 `app/core/logging.py` 的 `setup_logging()` 初始化，级别由 `LOG_LEVEL` 环境变量控制（默认 `INFO`）。
+- 所有 HTTP 异常、参数校验失败、未捕获异常都走 `app/main.py` 里的全局异常处理器，统一返回 `{code, message, data}` 结构：
+  - 4xx/5xx 返回对应的 `code` 与可读的 `message`；
+  - 未捕获异常只返回「服务器内部错误」，**不向前端泄露堆栈、文件路径或密钥**；
+  - 数据库连接串在日志中会经 `mask_database_url()` 脱敏，密码不会打印。
+- 生产环境建议把 `ENVIRONMENT=production`、`DEBUG=false`，并关闭 `/docs` 与 `/redoc`（在 `app/main.py` 中按环境切换）。
+
+## 私有数据目录与保护
+
+以下目录/文件包含受版权保护或未获公开授权的材料，**已加入 `.gitignore`，不进版本库**：
+
+| 路径 | 内容 | 保护原因 |
+| --- | --- | --- |
+| `backend/data/private/` | 用户提供的第三方整理真题原文 | 未核验、未获公开展示授权，仅 `internal_only` 通道个人使用 |
+| `backend/data/textbook/` | 《中国文化概况》教材正文与逐句标注 | 受版权保护的转录内容 |
+| `backend/.env` | 数据库密码、管理后台密码等 | 密钥不得入版本库（模板见 `.env.example`） |
+
+公开推送前请确认这些目录未被追踪（`git ls-files backend/data/` 应为空）。任何真实密码、API Key
+只存在于本地 `.env`，不进入代码、前端打包产物或 Git 仓库。
 
 ---
 

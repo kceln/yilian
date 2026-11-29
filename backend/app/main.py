@@ -18,7 +18,8 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.logging import setup_logging
 from app.core.response import ApiResponse
-from app.db.session import mask_database_url
+from app.db.session import SessionLocal, mask_database_url
+from app.services.admin_service import ensure_initial_admin
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -38,17 +39,30 @@ async def lifespan(app: FastAPI):
     logger.info("接口前缀 : %s", settings.API_V1_PREFIX)
     logger.info("接口文档 : http://%s:%s/docs", settings.HOST, settings.PORT)
     logger.info("=" * 64)
+
+    # 启动时确保初始管理员存在（凭据来自环境变量，仅存哈希）
+    if settings.ADMIN_PASSWORD:
+        with SessionLocal() as db:
+            ensure_initial_admin(db)
+            db.commit()
+        logger.info("已确保初始管理员账号存在：%s", settings.ADMIN_USERNAME)
+    else:
+        logger.warning("未设置 ADMIN_PASSWORD，管理后台暂不可用")
+
     yield
     logger.info("%s 已停止", settings.PROJECT_NAME)
 
 
+# 生产环境关闭接口文档，避免对外暴露 API 结构与参数细节；
+# 开发环境保留 /docs、/redoc、/openapi.json 便于联调。
+_is_production = settings.ENVIRONMENT.lower() == "production"
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="译练 CET —— 大学英语四六级翻译智能学习平台",
     version=settings.VERSION,
-    docs_url="/docs",
-    redoc_url="/redoc",
-    openapi_url="/openapi.json",
+    docs_url=None if _is_production else "/docs",
+    redoc_url=None if _is_production else "/redoc",
+    openapi_url=None if _is_production else "/openapi.json",
     lifespan=lifespan,
 )
 

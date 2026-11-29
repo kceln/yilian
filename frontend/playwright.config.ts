@@ -1,0 +1,47 @@
+import { defineConfig } from '@playwright/test'
+
+/**
+ * Playwright 浏览器实测配置。
+ * 使用本机已安装的 Microsoft Edge（channel: 'msedge'），无需下载 chromium。
+ * 基址指向 Vite dev server（前端 5173，代理 /api 到后端 8000）。
+ */
+export default defineConfig({
+  testDir: './e2e',
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+    channel: 'msedge',
+    headless: true,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    // 记录控制台错误与网络失败，供断言使用
+    launchOptions: {},
+  },
+  projects: [
+    {
+      name: 'desktop',
+      use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'tablet',
+      use: { browserName: 'chromium', viewport: { width: 768, height: 1024 } },
+    },
+    {
+      name: 'mobile',
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 390, height: 844 },
+        // 移动端 UA，模拟手机浏览器行为（响应式/断点判断）
+        userAgent:
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+  ],
+})

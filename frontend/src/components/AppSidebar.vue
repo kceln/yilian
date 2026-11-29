@@ -6,9 +6,11 @@ import {
   Collection,
   DataAnalysis,
   Document,
+  EditPen,
   House,
   Reading,
-  Refresh,
+  School,
+  Ticket,
 } from '@element-plus/icons-vue'
 import { RouterLink, useRoute } from 'vue-router'
 
@@ -25,10 +27,13 @@ withDefaults(defineProps<{ inDrawer?: boolean }>(), { inDrawer: false })
 const navItems: NavItem[] = [
   { key: 'home', label: '首页', icon: House, to: '/' },
   { key: 'study', label: '学习中心', icon: Reading, to: '/learning' },
+  { key: 'vocab', label: '词汇学习', icon: School, to: '/study' },
   { key: 'practice', label: '题库练习', icon: Document, to: '/practice' },
-  { key: 'special', label: '专项训练', icon: Aim },
-  { key: 'review', label: '复习中心', icon: Refresh },
-  { key: 'report', label: '学习报告', icon: DataAnalysis },
+  { key: 'practice-sessions', label: '真题专项', icon: Ticket, to: '/practice-sessions' },
+  { key: 'recite', label: '单词背诵', icon: Aim, to: '/recite' },
+  { key: 'drill', label: '专项练习', icon: Collection, to: '/drill' },
+  { key: 'sentence', label: '句子翻译', icon: EditPen, to: '/sentence' },
+  { key: 'report', label: '学习报告', icon: DataAnalysis, to: '/report' },
 ]
 
 const route = useRoute()

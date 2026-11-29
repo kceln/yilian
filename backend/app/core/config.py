@@ -46,6 +46,12 @@ class Settings(BaseSettings):
     # ---------- 日志 ----------
     LOG_LEVEL: str = "INFO"
 
+    # ---------- 管理员认证 ----------
+    # 初始管理员凭据。首次启动时若库中无该用户则自动创建。
+    # 生产环境务必通过环境变量覆盖默认值；默认值仅用于本地开发，且不会写入代码库之外的任何文件。
+    ADMIN_USERNAME: str = "admin"
+    ADMIN_PASSWORD: str = ""
+
     @property
     def database_url(self) -> str:
         """实际使用的数据库连接串。"""
