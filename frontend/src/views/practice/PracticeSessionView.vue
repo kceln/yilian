@@ -10,7 +10,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
 import { practiceSessionApi } from '@/api/modules/practiceSession'
-import { sendKeepaliveJson } from '@/api/request'
+import { savePracticeDraft } from '@/services/local/practiceSessionService'
 import StatePlaceholder from '@/components/learning/StatePlaceholder.vue'
 import type { PracticeSelfRating, PracticeSessionOut } from '@/types/practiceSession'
 import { normalizeChinese, normalizeEnglish } from '@/utils/text'
@@ -191,10 +191,11 @@ async function handleRetry(): Promise<void> {
 function handleBeforeUnload(): void {
   const item = current.value
   if (!isDirty.value || !item || !session.value) return
-  sendKeepaliveJson(
-    `/practice-sessions/sessions/${session.value.session_id}/drafts`,
-    { session_item_id: item.session_item_id, translation: answer.value },
-  )
+  try {
+    savePracticeDraft(session.value.session_id, item.session_item_id, answer.value)
+  } catch {
+    // 页面即将关闭，静默忽略保存失败
+  }
 }
 
 onMounted(() => {

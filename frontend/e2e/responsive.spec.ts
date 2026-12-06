@@ -8,13 +8,13 @@ import { attachDiagnostics } from './helpers'
  */
 
 const PAGES_TO_CHECK: Array<{ path: string; label: string }> = [
-  { path: '/', label: '首页' },
-  { path: '/vocabulary', label: '词汇列表' },
-  { path: '/study', label: '词汇学习中心' },
-  { path: '/report', label: '学习报告' },
-  { path: '/sentence', label: '句子翻译' },
-  { path: '/drill', label: '专项练习' },
-  { path: '/practice-sessions', label: '真题专项' },
+  { path: '/#/', label: '首页' },
+  { path: '/#/vocabulary', label: '词汇列表' },
+  { path: '/#/study', label: '词汇学习中心' },
+  { path: '/#/report', label: '学习报告' },
+  { path: '/#/sentence', label: '句子翻译' },
+  { path: '/#/drill', label: '专项练习' },
+  { path: '/#/practice-sessions', label: '真题专项' },
 ]
 
 test.describe('响应式布局', () => {
@@ -64,7 +64,7 @@ test.describe('响应式布局', () => {
     // 抽屉中出现导航项（in-drawer 模式下文字可见）
     const drawer = page.locator('.el-drawer')
     await expect(drawer).toBeVisible()
-    await expect(drawer.locator('text=学习中心').first()).toBeVisible()
+    await expect(drawer.locator('text=词汇学习').first()).toBeVisible()
 
     expect(diag.pageErrors).toEqual([])
   })

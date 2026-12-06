@@ -1,0 +1,1 @@
+import{Kt as e,Rt as t,Vn as n,cn as r}from"./css-Dh7DdD2p.js";import{t as i}from"./study-eJnGKqH2.js";import{t as a}from"./StudyList-YY7tGPhR.js";var o=e({__name:`ReviewCenterView`,setup(e){return(e,o)=>(r(),t(a,{title:`待复习`,description:`到期待复习的词，按最久未复习的优先排列。`,load:n(i).due,"empty-text":`暂无待复习的词`},null,8,[`load`]))}});export{o as default};

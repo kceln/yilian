@@ -1,0 +1,1 @@
+import{Kt as e,Rt as t,Vn as n,cn as r}from"./css-Dh7DdD2p.js";import{t as i}from"./study-eJnGKqH2.js";import{t as a}from"./StudyList-YY7tGPhR.js";var o=e({__name:`MasteredView`,setup(e){return(e,o)=>(r(),t(a,{title:`已掌握`,description:`达到间隔复习第 5 档、并在不同日期再次答对后判定为已掌握。`,load:n(i).mastered,"empty-text":`暂无已掌握的词汇`},null,8,[`load`]))}});export{o as default};

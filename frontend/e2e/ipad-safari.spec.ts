@@ -5,8 +5,7 @@ import { attachDiagnostics, assertCleanDiagnostics } from './helpers'
  * iPad Safari 适配测试（模拟）。
  *
  * 重要声明：本测试用 Playwright WebKit 内核 + iPad 视口 + iPad UA 模拟 Safari，
- * 属于「模拟测试」，不等于真实 iPad 实测。真实 iPad 需按 DEPLOYMENT.md 的
- * 手动步骤在实体设备上验证。
+ * 属于「模拟测试」，不等于真实 iPad 实测。真实 iPad 需按部署说明手动验证。
  *
  * 覆盖要点：
  *   - 横屏（1024×768）与竖屏（768×1024）布局；
@@ -21,16 +20,12 @@ import { attachDiagnostics, assertCleanDiagnostics } from './helpers'
  *   - 页面滚动、卡片宽度、弹窗适配；
  *   - 刷新后数据恢复（本地存储）。
  *
- * 后端以「同源托管」方式运行（后端 8000 同时提供前端 dist 与 API），
- * 因此 baseURL 直接指向 8000，与云端生产架构一致。
+ * 纯前端版：基址指向发布目录静态服务器（8899，见 playwright.config.ts）。
  */
 
 // 竖屏与横屏两个视口
 const PORTRAIT = { width: 768, height: 1024 }
 const LANDSCAPE = { width: 1024, height: 768 }
-
-// 本 spec 直连后端 8000（同源托管，模拟云端生产架构），而非 preview 4173
-test.use({ baseURL: 'http://127.0.0.1:8000' })
 
 test.describe('iPad Safari 适配（模拟）', () => {
   test('首页加载与导航（竖屏 + 横屏）', async ({ page }) => {
@@ -50,7 +45,7 @@ test.describe('iPad Safari 适配（模拟）', () => {
   test('词汇列表：搜索、卡片宽度、详情跳转', async ({ page }) => {
     await page.setViewportSize(LANDSCAPE)
     const diag = attachDiagnostics(page)
-    await page.goto('/vocabulary')
+    await page.goto('/#/vocabulary')
     await page.waitForLoadState('networkidle')
     // 列表容器渲染
     await expect(page.locator('.el-card, [class*="card"]').first()).toBeVisible({ timeout: 15000 })
@@ -69,7 +64,7 @@ test.describe('iPad Safari 适配（模拟）', () => {
   test('单词背诵：卡片展示与自评点击区域', async ({ page }) => {
     await page.setViewportSize(PORTRAIT)
     const diag = attachDiagnostics(page)
-    await page.goto('/recite')
+    await page.goto('/#/recite')
     await page.waitForLoadState('networkidle')
 
     const startBtn = page.locator('button:has-text("开始背诵")')
@@ -93,7 +88,7 @@ test.describe('iPad Safari 适配（模拟）', () => {
   test('错词本与薄弱词汇：筛选与详情', async ({ page }) => {
     await page.setViewportSize(PORTRAIT)
     const diag = attachDiagnostics(page)
-    await page.goto('/study')
+    await page.goto('/#/study')
     await page.waitForLoadState('networkidle')
     await expect(page.locator('text=薄弱词汇').first()).toBeVisible({ timeout: 15000 })
     // 页面可纵向滚动
@@ -105,7 +100,7 @@ test.describe('iPad Safari 适配（模拟）', () => {
   test('专项练习：答题区与提交', async ({ page }) => {
     await page.setViewportSize(LANDSCAPE)
     const diag = attachDiagnostics(page)
-    await page.goto('/drill')
+    await page.goto('/#/drill')
     await page.waitForLoadState('networkidle')
     // 答题区/题型选择渲染
     await expect(page.locator('button:has-text("开始"), button:has-text("练习"), .el-radio, .el-checkbox').first()).toBeVisible({ timeout: 15000 })
@@ -115,7 +110,7 @@ test.describe('iPad Safari 适配（模拟）', () => {
   test('句子翻译：输入框与软键盘', async ({ page }) => {
     await page.setViewportSize(PORTRAIT)
     const diag = attachDiagnostics(page)
-    await page.goto('/sentence')
+    await page.goto('/#/sentence')
     await page.waitForLoadState('networkidle')
     // 输入框可聚焦（软键盘弹出）
     const textarea = page.locator('textarea').first()
@@ -132,7 +127,7 @@ test.describe('iPad Safari 适配（模拟）', () => {
   test('真题练习：组卷入口', async ({ page }) => {
     await page.setViewportSize(LANDSCAPE)
     const diag = attachDiagnostics(page)
-    await page.goto('/practice-sessions')
+    await page.goto('/#/practice-sessions')
     await page.waitForLoadState('networkidle')
     await expect(page.locator('button:has-text("开始"), button:has-text("组卷"), button:has-text("练习")').first()).toBeVisible({ timeout: 15000 })
     assertCleanDiagnostics(diag, '真题练习')
@@ -141,7 +136,7 @@ test.describe('iPad Safari 适配（模拟）', () => {
   test('学习报告：图表渲染', async ({ page }) => {
     await page.setViewportSize(LANDSCAPE)
     const diag = attachDiagnostics(page)
-    await page.goto('/report')
+    await page.goto('/#/report')
     await page.waitForLoadState('networkidle')
     // 报告页应正常渲染：有数据时显示 ECharts 图表（role="img"），
     // 无数据时显示空状态占位（「还没有学习记录」）——两者均为正常状态。

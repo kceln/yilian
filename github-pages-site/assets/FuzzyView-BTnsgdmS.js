@@ -1,0 +1,1 @@
+import{Kt as e,Rt as t,Vn as n,cn as r}from"./css-Dh7DdD2p.js";import{t as i}from"./study-eJnGKqH2.js";import{t as a}from"./StudyList-YY7tGPhR.js";var o=e({__name:`FuzzyView`,setup(e){return(e,o)=>(r(),t(a,{title:`模糊词汇`,description:`自评「模糊」不会降低复习档位，只是按当前档位重排复习时间。`,load:n(i).fuzzy,"empty-text":`暂无模糊词汇`},null,8,[`load`]))}});export{o as default};

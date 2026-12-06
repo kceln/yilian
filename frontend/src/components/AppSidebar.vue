@@ -8,7 +8,6 @@ import {
   Document,
   EditPen,
   House,
-  Reading,
   School,
   Ticket,
 } from '@element-plus/icons-vue'
@@ -26,7 +25,6 @@ withDefaults(defineProps<{ inDrawer?: boolean }>(), { inDrawer: false })
 
 const navItems: NavItem[] = [
   { key: 'home', label: '首页', icon: House, to: '/' },
-  { key: 'study', label: '学习中心', icon: Reading, to: '/learning' },
   { key: 'vocab', label: '词汇学习', icon: School, to: '/study' },
   { key: 'practice', label: '题库练习', icon: Document, to: '/practice' },
   { key: 'practice-sessions', label: '真题专项', icon: Ticket, to: '/practice-sessions' },

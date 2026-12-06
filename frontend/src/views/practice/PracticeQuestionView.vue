@@ -13,7 +13,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 
 import { practiceApi } from '@/api/modules/practice'
-import { sendKeepaliveJson } from '@/api/request'
+import { saveAttemptDraft, startPracticeAttempt } from '@/services/local/practiceService'
 import StatePlaceholder from '@/components/learning/StatePlaceholder.vue'
 import QuestionBadges from '@/components/practice/QuestionBadges.vue'
 import type {
@@ -213,12 +213,21 @@ async function handleRestart(): Promise<void> {
   }
 }
 
-/** 关闭 / 刷新页面前尽力保存一次（只能用 keepalive 请求） */
+/** 关闭 / 刷新页面前同步落盘一次（纯前端 localStorage 同步写，可靠） */
 function handleBeforeUnload(): void {
-  if (!isDirty.value || attemptId.value === null) return
-  sendKeepaliveJson(`/practice/attempts/${attemptId.value}`, {
-    answer_text: answer.value,
-  })
+  if (!isDirty.value || !question.value) return
+  if (isSubmitted.value) return
+  try {
+    if (attemptId.value === null) {
+      if (answer.value.trim()) {
+        startPracticeAttempt(question.value.slug, answer.value)
+      }
+    } else {
+      saveAttemptDraft(attemptId.value, answer.value)
+    }
+  } catch {
+    // 页面即将关闭，静默忽略保存失败
+  }
 }
 
 /**

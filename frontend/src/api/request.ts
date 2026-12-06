@@ -3,20 +3,9 @@ import axios, { type AxiosInstance } from 'axios'
 import type { ApiResponse } from '@/types/api'
 import { getClientId } from '@/utils/clientId'
 
-/**
- * 业务请求错误。
- * 额外携带 HTTP 状态码，让页面能区分「资源不存在(404)」与「网络/服务异常」，
- * 从而给出不同的界面状态，而不是把所有失败都提示成同一句话。
- */
-export class ApiError extends Error {
-  readonly status: number | undefined
-
-  constructor(message: string, status?: number) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-  }
-}
+// 向后兼容：ApiError 已抽到独立文件，避免纯前端模块连带引入 axios
+import { ApiError } from './apiError'
+export { ApiError } from './apiError'
 
 /**
  * 全局 Axios 实例。

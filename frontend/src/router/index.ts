@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 
 /**
  * 路由表。
@@ -14,18 +14,6 @@ const routes: RouteRecordRaw[] = [
         name: 'dashboard',
         component: () => import('@/views/DashboardView.vue'),
         meta: { title: '学习概览', breadcrumb: '首页' },
-      },
-      {
-        path: 'learning',
-        name: 'learning',
-        component: () => import('@/views/learning/LearningView.vue'),
-        meta: { title: '学习中心', breadcrumb: '首页' },
-      },
-      {
-        path: 'learning/:slug',
-        name: 'learning-article',
-        component: () => import('@/views/learning/ArticleDetailView.vue'),
-        meta: { title: '文章阅读', breadcrumb: '学习中心' },
       },
       {
         path: 'practice',
@@ -204,54 +192,6 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/study/FuzzyView.vue'),
         meta: { title: '模糊词汇', breadcrumb: '词汇学习中心' },
       },
-      {
-        path: 'dev-env',
-        name: 'dev-env',
-        component: () => import('@/views/DevEnvView.vue'),
-        meta: { title: '环境自检', breadcrumb: '开发工具' },
-      },
-    ],
-  },
-  {
-    path: '/admin',
-    component: () => import('@/layouts/AdminLayout.vue'),
-    children: [
-      {
-        path: 'login',
-        name: 'admin-login',
-        component: () => import('@/views/admin/AdminLoginView.vue'),
-        meta: { title: '管理后台登录' },
-      },
-      {
-        path: '',
-        name: 'admin-dashboard',
-        component: () => import('@/views/admin/AdminDashboardView.vue'),
-        meta: { title: '内容管理后台' },
-      },
-      {
-        path: 'vocabulary',
-        name: 'admin-vocabulary',
-        component: () => import('@/views/admin/AdminVocabularyListView.vue'),
-        meta: { title: '词汇管理' },
-      },
-      {
-        path: 'vocabulary/:id',
-        name: 'admin-vocabulary-edit',
-        component: () => import('@/views/admin/AdminVocabularyEditView.vue'),
-        meta: { title: '词汇编辑' },
-      },
-      {
-        path: 'sources',
-        name: 'admin-sources',
-        component: () => import('@/views/admin/AdminSourceView.vue'),
-        meta: { title: '来源管理' },
-      },
-      {
-        path: 'logs',
-        name: 'admin-logs',
-        component: () => import('@/views/admin/AdminAuditLogView.vue'),
-        meta: { title: '审核日志' },
-      },
     ],
   },
   {
@@ -263,7 +203,7 @@ const routes: RouteRecordRaw[] = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHashHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior: () => ({ top: 0 }),
 })

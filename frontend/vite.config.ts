@@ -15,6 +15,9 @@ import { defineConfig } from 'vite'
 const apiTarget = process.env.VITE_PROXY_TARGET ?? 'http://127.0.0.1:8000'
 
 export default defineConfig({
+  // 纯前端 GitHub Pages 部署：资源用相对路径，无论部署在哪个子路径都能正确加载。
+  // hash 路由下路由本身不依赖 base，只有静态资源（JS/CSS/图标）需要相对路径。
+  base: './',
   plugins: [
     vue(),
     // Tailwind CSS v4：走官方 Vite 插件，不再需要 postcss 配置与 tailwind.config.js

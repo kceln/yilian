@@ -1,9 +1,12 @@
 import { defineConfig } from '@playwright/test'
 
 /**
- * Playwright 浏览器实测配置。
+ * Playwright 浏览器实测配置（纯前端版）。
  * 使用本机已安装的 Microsoft Edge（channel: 'msedge'），无需下载 chromium。
- * 基址指向 Vite dev server（前端 5173，代理 /api 到后端 8000）。
+ * 基址指向发布目录 github-pages-site 的静态服务器（8899）。
+ * 启动方式：cd github-pages-site && python -m http.server 8899 --bind 127.0.0.1
+ *
+ * 纯前端版无后端，所有数据存 localStorage，测试直接覆盖真实产物。
  */
 export default defineConfig({
   testDir: './e2e',
@@ -14,7 +17,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: 'http://127.0.0.1:8899',
     headless: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
