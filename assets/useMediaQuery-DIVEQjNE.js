@@ -1,0 +1,1 @@
+import{Nn as e,rn as t}from"./css-Dh7DdD2p.js";function n(n){let r=e(!1);if(typeof window<`u`&&typeof window.matchMedia==`function`){let e=window.matchMedia(n);r.value=e.matches;let i=e=>{r.value=e.matches};e.addEventListener(`change`,i),t(()=>e.removeEventListener(`change`,i))}return r}function r(){return n(`(max-width: 767px)`)}export{r as t};

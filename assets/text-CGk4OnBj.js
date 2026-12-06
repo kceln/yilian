@@ -1,0 +1,1 @@
+function e(e){return e?e.split(/\n+/).map(e=>e.trim()).filter(Boolean).join(``):``}function t(e){return e?e.split(/\n+/).map(e=>e.trim()).filter(Boolean).join(` `):``}export{t as n,e as t};
